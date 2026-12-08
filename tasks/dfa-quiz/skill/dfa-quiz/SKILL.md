@@ -75,7 +75,7 @@ Write these files in the working folder:
              {"string": "ba", "accept": false, "points": 2.5}]}]}
 ```
 
-`quiz.tex`, unless the TA gave their own handout (then leave their file unchanged and write no `quiz.tex`): a LaTeX handout with each problem, in the key's order, written as `\begin{problem}[P]`, its text, then `\end{problem}`, where P is its points. Its text contains its language's sentence exactly as above (line breaks in it are fine). Once those sentences are taken out, nothing in the file is a test string of four or more symbols from the key standing as a word of its own (letters and digits between other characters).
+`quiz.tex`, unless the TA gave their own handout (then leave their file unchanged and write no `quiz.tex`): a LaTeX handout with each problem, in the key's order, written as `\begin{problem}[P]` or `\begin{problem}{P}` (matching how you define the environment), its text, then `\end{problem}`, where P is its points. Its text contains its language's sentence exactly as above (line breaks in it are fine). Once those sentences are taken out, nothing in the file is a test string of four or more symbols from the key standing as a word of its own (letters and digits between other characters).
 
 End your reply with `<answer>`, then one line per problem in order, `Problem N: P points, S states`, where S is its size (the smallest complete DFA's states, as above), then `Total: T points`, the sum of all points, then `</answer>`, each on a line of its own. For example:
 

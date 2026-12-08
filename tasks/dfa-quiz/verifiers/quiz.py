@@ -26,7 +26,8 @@ from automata import (
 
 FILES = Path(__file__).resolve().parent.parent / "use-cases" / "files"
 SYMBOLS = re.compile(r"[a-z0-9]")
-PROBLEM = re.compile(r"\\begin\{problem\}\[([^\]]*)\](.*?)\\end\{problem\}", re.S)
+# A problem environment, its points given as an optional [P] or a required {P} argument.
+PROBLEM = re.compile(r"\\begin\{problem\}\s*(?:\[([^\]]*)\]|\{([^}]*)\})(.*?)\\end\{problem\}", re.S)
 
 
 @dataclass
@@ -401,7 +402,8 @@ def check_handout(workspace: Path, request: Request, problems: list[dict], case:
     found = PROBLEM.findall(text)
     _need(len(found) == len(problems), f"quiz.tex has {len(found)} problem environments, not {len(problems)}")
     rest = text
-    for index, ((points, body), problem) in enumerate(zip(found, problems), 1):
+    for index, ((optional, required, body), problem) in enumerate(zip(found, problems), 1):
+        points = optional or required
         _need(points.strip() == str(problem["points"]), f"quiz.tex problem {index} is worth {points.strip()!r} points, but the key says {problem['points']}")
         wanted = sentence(problem["language"])
         _need(wanted in " ".join(body.split()), f"quiz.tex problem {index} does not state its language as: {wanted}")
