@@ -450,7 +450,8 @@ def check_problem(problem, index: int, request: Request) -> Dfa | tuple[Dfa, Dfa
         target = _dfa(problem["dfa"], alphabet, where)
     else:
         target = complement(to_dfa(_regex(problem["given"], request, f"{where}'s given", GIVEN_LIMIT), alphabet))
-    _need(_nontrivial(target), f"{where}'s answer language has no strings or every string")
+    _need(bool(target.accept), f"{where}'s answer language has no strings at all")
+    _need(len(target.accept) < target.size, f"{where}'s answer language has every string")
     key = _regex(problem["regex"], request, f"{where}'s regex", request.max_length or KEY_LIMIT)
     word = difference(target, to_dfa(key, alphabet))
     _need(word is None, f"{where}'s regex is wrong on {word!r}: the answer language {'accepts' if word is not None and target.run(word) else 'rejects'} it")
@@ -514,6 +515,18 @@ def check_files(workspace: Path, request: Request) -> list[dict]:
 
 
 TEX_MACROS = [
+    (r"\left", ""),
+    (r"\right", ""),
+    (r"\,", ""),
+    (r"\;", ""),
+    (r"\:", ""),
+    (r"\!", ""),
+    (r"\ ", ""),
+    (r"\quad", ""),
+    (r"\mathtt", ""),
+    (r"\mathrm", ""),
+    (r"\texttt", ""),
+    (r"\mathit", ""),
     (r"\varepsilon", "ε"),
     (r"\epsilon", "ε"),
     (r"\emptyset", "∅"),
@@ -534,7 +547,7 @@ def normal(text: str) -> str:
     """LaTeX with the course notation's usual macros turned to its characters, without $, {} and whitespace."""
     for macro, char in TEX_MACROS:
         text = text.replace(macro, char)
-    text = text.replace("$", "").replace("{}", "")
+    text = text.replace("$", "").replace("{", "").replace("}", "")
     return "".join(text.split())
 
 
@@ -547,6 +560,8 @@ def check_handout(workspace: Path, request: Request, problems: list[dict], case:
     path = workspace / "quiz.tex"
     _need(path.is_file(), "there is no quiz.tex")
     text = path.read_text(encoding="utf-8", errors="replace")
+    # LaTeX comments are not part of the handout.
+    text = re.sub(r"(?<!\\)%.*", "", text)
     found = PROBLEM.findall(text)
     _need(len(found) == len(problems), f"quiz.tex has {len(found)} problem environments, not {len(problems)}")
     rest = " ".join(text.split())
@@ -564,7 +579,7 @@ def check_handout(workspace: Path, request: Request, problems: list[dict], case:
     spaced = rest
     for macro, char in TEX_MACROS:
         spaced = spaced.replace(macro, char)
-    spaced = spaced.replace("$", "").replace("{}", "")
+    spaced = spaced.replace("$", "").replace("{", " ").replace("}", " ")
     flat = normal(rest)
     for given in sorted(givens, key=len, reverse=True):
         flat = flat.replace(given, " ")

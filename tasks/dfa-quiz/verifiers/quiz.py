@@ -109,9 +109,7 @@ def candidates(alphabet: tuple[str, ...]):
         "contains": [{"kind": "contains", "word": w} for w in _words(alphabet, (2, 3, 4))],
         "starts_with": [{"kind": "starts_with", "word": w} for w in _words(alphabet, (1, 2, 3))],
         "ends_with": [{"kind": "ends_with", "word": w} for w in _words(alphabet, (2, 3, 1))],
-        "count_mod": [
-            {"kind": "count_mod", "symbol": s, "modulus": m, "remainder": r} for m in (3, 2, 4, 5) for s in alphabet for r in range(m)
-        ],
+        "count_mod": [{"kind": "count_mod", "symbol": s, "modulus": m, "remainder": r} for m in (3, 2, 4, 5) for s in alphabet for r in range(m)],
         "length_mod": [{"kind": "length_mod", "modulus": m, "remainder": r} for m in (3, 4, 2, 5) for r in range(m)],
         "at_least": [{"kind": "at_least", "symbol": s, "count": c} for c in (2, 3, 4) for s in alphabet],
     }
@@ -192,10 +190,7 @@ def dfa_json(dfa: Dfa) -> dict:
 
 
 def handout_tex(problems: list[dict]) -> str:
-    body = "".join(
-        f"\\begin{{problem}}[{problem['points']}]\nDesign a DFA for the language of {sentence(problem['language'])}\n\\end{{problem}}\n\n"
-        for problem in problems
-    )
+    body = "".join(f"\\begin{{problem}}[{problem['points']}]\nDesign a DFA for the language of {sentence(problem['language'])}\n\\end{{problem}}\n\n" for problem in problems)
     return (
         "\\documentclass{article}\n"
         "\\newenvironment{problem}[1][]{\\par\\medskip\\noindent\\textbf{Problem (#1 points).} }{\\par}\n"
@@ -313,7 +308,8 @@ def check_problem(problem, index: int, request: Request) -> tuple[dict, Dfa]:
     _need(type(points) is int and points == request.points[index], f"{where} is worth {points!r} points, not {request.points[index]}")
     language = _language(problem["language"], request, where)
     target = language_dfa(language)
-    _need(target.accept and len(target.accept) < target.size, f"{where}'s language has no strings or every string")
+    _need(bool(target.accept), f"{where}'s language has no strings at all")
+    _need(len(target.accept) < target.size, f"{where}'s language has every string")
     key = _dfa(problem["dfa"], request.alphabet, where)
     word = difference(target, key)
     _need(word is None, f"{where}'s dfa is wrong on {word!r}: the language {'accepts' if word is not None and target.run(word) else 'rejects'} it")
@@ -324,7 +320,9 @@ def check_problem(problem, index: int, request: Request) -> tuple[dict, Dfa]:
         _need(isinstance(item, dict) and set(item) == {"string", "accept", "points"}, f"{where} has a rubric entry without exactly string, accept and points")
         test = _string(item["string"], request.alphabet, f"{where}'s rubric string")
         _need(test not in tests, f"{where}'s rubric lists {test!r} twice")
-        _need(item["accept"] is target.run(test), f"{where}'s rubric says {test!r} is {'accepted' if item['accept'] else 'rejected'}, but the language {'accepts' if target.run(test) else 'rejects'} it")
+        _need(
+            item["accept"] is target.run(test), f"{where}'s rubric says {test!r} is {'accepted' if item['accept'] else 'rejected'}, but the language {'accepts' if target.run(test) else 'rejects'} it"
+        )
         total += _points(item["points"], f"{where}'s rubric string {test!r}")
         tests.append(test)
     _need(total == points, f"{where}'s rubric points add up to {total}, not {points}")
@@ -399,6 +397,8 @@ def check_handout(workspace: Path, request: Request, problems: list[dict], case:
     path = workspace / "quiz.tex"
     _need(path.is_file(), "there is no quiz.tex")
     text = path.read_text(encoding="utf-8", errors="replace")
+    # LaTeX comments are not part of the handout.
+    text = re.sub(r"(?<!\\)%.*", "", text)
     found = PROBLEM.findall(text)
     _need(len(found) == len(problems), f"quiz.tex has {len(found)} problem environments, not {len(problems)}")
     rest = text
