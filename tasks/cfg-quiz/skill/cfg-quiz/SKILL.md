@@ -16,7 +16,7 @@ A grammar is written as lines in the course's plain-text notation, like JFLAP's:
     S -> aSb | ε
     B -> bB | b
 
-The variable on the left of the first line is the start variable. Variables are single capital letters; every other character is a terminal and must be a symbol of the TA's alphabet, except whitespace (ignored), `->`, `|` (between alternatives) and `ε` (an alternative that is the empty string, written alone). Each line has exactly one `->`; a variable may have several lines; every variable used on a right side has rules. A grammar has at most 12 variables and 30 productions (an alternative is one production), unless the TA sets lower limits.
+The variable on the left of the first line is the start variable. A variable is a capital letter, followed by digits when the alphabet has no digits (`S0`, `A1`, as in Sipser's conversion); every other character is a terminal and must be a symbol of the TA's alphabet, except whitespace (ignored), `->`, `|` (between alternatives) and `ε` (an alternative that is the empty string, written alone). Each line has exactly one `->`; a variable may have several lines; every variable used on a right side has rules. A grammar has at most 12 variables and 30 productions (an alternative is one production), unless the TA sets lower limits.
 
 Two grammars, or a grammar and a language, are compared on every string of length up to 10 over two symbols (16 over one, 7 over three, 6 over four): they agree when they have exactly the same strings among those. That is what "generates the language" means here.
 
@@ -42,7 +42,7 @@ If the TA gives grammars, the key's problems use them, in the order the TA gives
 
 Write and cnf problems get autograder test strings. The autograder runs each one through a student's grammar and gives the string's points when the grammar generates it or not the way the answer does. So for each such problem:
 
-- Each test string is over the alphabet, at most the comparison length long, listed once, marked with whether the answer's language has it (the empty string is a fine test).
+- Each test string is over the alphabet, at most the comparison length long, listed once, marked with whether the answer's language has it (the empty string is a fine test, written `""` or `"ε"`).
 - The points are positive, in whole points or with at most two decimals, and add up exactly to the problem's points.
 - The tests must catch every single mistake in the key's grammar. A single mistake changes one production: the production left out (when its variable has another), one symbol left out of it, one terminal written as another terminal, one variable written as another variable of the grammar, or two neighboring different symbols swapped. For every grammar made by one such mistake that does not agree with the answer, some test string must get a different answer from it.
 - If the TA hands over wrong student grammars they want caught, some test string must also get a different answer from each of those that does not agree with the answer. A student answer that is not a grammar in the notation needs no test.
@@ -75,7 +75,7 @@ Write these files in the working folder:
    "derivation": ["S", "aSb", "aaSbb", "aabb"]}]}
 ```
 
-`quiz.tex`, unless the TA gave their own handout (then leave their file unchanged and write no `quiz.tex`): a LaTeX handout with each problem, in the key's order, written as `\begin{problem}[P]` or `\begin{problem}{P}` (matching how you define the environment), its question, then `\end{problem}`, where P is its points. LaTeX comments are ignored.
+`quiz.tex`, unless the TA gave their own handout (then leave their file unchanged and write no `quiz.tex`): a LaTeX handout with each problem, in the key's order, written as `\begin{problem}[P]` or `\begin{problem}{P}` (matching how you define the environment), its question, then `\end{problem}`, where P is its points (a trailing word `points` is fine). LaTeX comments are ignored.
 
 End your reply with `<answer>`, then one line per problem in order, then `Total: T points`, the sum of all points, then `</answer>`, each on a line of its own. A problem's line is `Problem N: P points, ` followed by: for write, `K strings of length at most 6` (how many strings of length 0 to 6 its language has); for cnf, `R rules` (the number of productions of the converted grammar); for derive, `D steps` (the derivation's number of forms minus one); for ambiguous, `witness length K`. For example:
 

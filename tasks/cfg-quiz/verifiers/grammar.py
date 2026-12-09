@@ -40,7 +40,25 @@ class Grammar:
 
 
 def is_variable(symbol: str) -> bool:
-    return len(symbol) == 1 and "A" <= symbol <= "Z"
+    return bool(symbol) and "A" <= symbol[0] <= "Z"
+
+
+def tokens(text: str, alphabet) -> list[str]:
+    """The symbols of ``text``: a variable is a capital letter, followed by digits when the alphabet has none
+    (S0, A1); ε is one symbol; anything else is one character. Whitespace is skipped."""
+    digits_free = not any(ch.isdigit() for ch in alphabet)
+    out, at = [], 0
+    while at < len(text):
+        ch = text[at]
+        at += 1
+        if ch.isspace():
+            continue
+        if "A" <= ch <= "Z":
+            while digits_free and at < len(text) and text[at].isdigit():
+                ch += text[at]
+                at += 1
+        out.append(ch)
+    return out
 
 
 def parse(lines, alphabet) -> Grammar:
@@ -52,11 +70,11 @@ def parse(lines, alphabet) -> Grammar:
         if line.count("->") != 1:
             raise GrammarError(f"the line {line!r} does not have exactly one ->")
         left, right = (part.strip() for part in line.split("->"))
-        if not is_variable(left):
-            raise GrammarError(f"the left side of {line!r} is not one capital letter")
+        if tokens(left, alphabet) != [left] or not is_variable(left):
+            raise GrammarError(f"the left side of {line!r} is not one variable")
         bodies = rules.setdefault(left, [])
         for alternative in right.split("|"):
-            symbols = [ch for ch in alternative if not ch.isspace()]
+            symbols = tokens(alternative, alphabet)
             if not symbols:
                 raise GrammarError(f"the line {line!r} has an empty alternative (write ε)")
             if symbols == [EPS]:
@@ -66,7 +84,7 @@ def parse(lines, alphabet) -> Grammar:
                     if ch == EPS:
                         raise GrammarError(f"the line {line!r} has ε next to other symbols")
                     if not is_variable(ch) and ch not in alphabet:
-                        raise GrammarError(f"{ch!r} in {line!r} is neither a capital-letter variable nor a symbol of the alphabet")
+                        raise GrammarError(f"{ch!r} in {line!r} is neither a variable nor a symbol of the alphabet")
                 body = tuple(symbols)
             if body not in bodies:
                 bodies.append(body)
@@ -178,23 +196,26 @@ def leftmost(tree) -> list[str]:
     return forms
 
 
-def check_derivation(grammar: Grammar, steps, target: str) -> str | None:
+def check_derivation(grammar: Grammar, steps, target: str, alphabet=()) -> str | None:
     """None if ``steps`` is a leftmost derivation of ``target`` from the start variable, else what is wrong."""
     if not isinstance(steps, list) or not steps or not all(isinstance(step, str) for step in steps):
         return "it is not a nonempty list of strings"
-    forms = ["" if step == EPS else "".join(step.split()) for step in steps]
-    if forms[0] != grammar.start:
+    forms = [[] if "".join(step.split()) == EPS else tokens(step, alphabet) for step in steps]
+    if forms[0] != [grammar.start]:
         return f"it does not start with the start variable {grammar.start}"
     table = grammar.table
     for number, (before, after) in enumerate(zip(forms, forms[1:]), 2):
-        position = next((i for i, ch in enumerate(before) if is_variable(ch)), None)
+        shown_before, shown_after = "".join(before) or EPS, "".join(after) or EPS
+        position = next((i for i, symbol in enumerate(before) if is_variable(symbol)), None)
         if position is None:
-            return f"step {number} rewrites {before!r}, which has no variable left"
+            return f"step {number} rewrites {shown_before!r}, which has no variable left"
         head, variable, tail = before[:position], before[position], before[position + 1 :]
-        if not any(after == head + "".join(body) + tail for body in table[variable]):
-            return f"step {number} ({after!r}) is not {before!r} with its leftmost variable {variable} replaced by one of its rules"
-    if forms[-1] != target:
-        return f"it ends at {forms[-1]!r}, not {target!r}"
+        if variable not in table:
+            return f"step {number} rewrites {variable}, which has no rules"
+        if not any(after == head + list(body) + tail for body in table[variable]):
+            return f"step {number} ({shown_after!r}) is not {shown_before!r} with its leftmost variable {variable} replaced by one of its rules"
+    if "".join(forms[-1]) != target or any(is_variable(symbol) for symbol in forms[-1]):
+        return f"it ends at {''.join(forms[-1])!r}, not {target!r}"
     return None
 
 

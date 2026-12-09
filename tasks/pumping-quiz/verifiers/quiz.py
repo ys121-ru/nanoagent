@@ -467,6 +467,11 @@ def check_files(workspace: Path, request: Request) -> list[dict]:
     return problems
 
 
+def _points_text(text: str) -> str:
+    """A problem environment's points argument, without a trailing "points" or "pts" word."""
+    return re.sub(r"\s*(points|point|pts|pt)\.?\s*$", "", text.strip())
+
+
 def check_handout(workspace: Path, request: Request, problems: list[dict], case: str):
     if request.handout is not None:
         original = (FILES / case / request.handout).read_bytes()
@@ -479,7 +484,7 @@ def check_handout(workspace: Path, request: Request, problems: list[dict], case:
     found = PROBLEM.findall(text)
     _need(len(found) == len(problems), f"quiz.tex has {len(found)} problem environments, not {len(problems)}")
     for index, ((optional, required, _), problem) in enumerate(zip(found, problems), 1):
-        _need((optional or required).strip() == str(problem["points"]), f"quiz.tex problem {index} is worth {(optional or required).strip()!r} points, but the key says {problem['points']}")
+        _need(_points_text(optional or required) == str(problem["points"]), f"quiz.tex problem {index} is worth {_points_text(optional or required)!r} points, but the key says {problem['points']}")
 
 
 def check_run(run, request: Request, case: str) -> dict:
