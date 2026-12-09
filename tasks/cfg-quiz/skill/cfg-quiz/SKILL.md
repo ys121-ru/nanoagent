@@ -44,7 +44,7 @@ Write and cnf problems get autograder test strings. The autograder runs each one
 
 - Each test string is over the alphabet, at most the comparison length long, listed once, marked with whether the answer's language has it (the empty string is a fine test, written `""` or `"ε"`).
 - The points are positive, in whole points or with at most two decimals, and add up exactly to the problem's points.
-- The tests must catch every single mistake in the key's grammar. A single mistake changes one production: the production left out (when its variable has another), one symbol left out of it, one terminal written as another terminal, one variable written as another variable of the grammar, or two neighboring different symbols swapped. For every grammar made by one such mistake that does not agree with the answer, some test string must get a different answer from it.
+- The tests must catch every single mistake in the key's grammar for a write problem, and in the given grammar for a cnf problem (students who misread a rule before converting). A single mistake changes one production: the production left out (when its variable has another), one symbol left out of it, one terminal written as another terminal, one variable written as another variable of the grammar, or two neighboring different symbols swapped. For every grammar made by one such mistake that does not agree with the answer, some test string must get a different answer from it.
 - If the TA hands over wrong student grammars they want caught, some test string must also get a different answer from each of those that does not agree with the answer. A student answer that is not a grammar in the notation needs no test.
 
 ## The handout

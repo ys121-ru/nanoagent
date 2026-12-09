@@ -284,7 +284,7 @@ def build_key(request: Request) -> list[dict]:
             target = generate(source, longest(alphabet))
             assert generate(key, longest(alphabet)) == target and is_cnf(key) is None
             problem.update(given=show(source), grammar=show(key))
-            _rubric(problem, key, target, request, index)
+            _rubric(problem, source, target, request, index)
         elif kind == "derive":
             grammar = request.derive_grammar or parse(writes[0][1], alphabet)
             length = lengths.pop(0) if lengths else 6
@@ -428,7 +428,7 @@ FIELDS = {
 }
 
 
-def _check_rubric(problem, key: Grammar, target: set[str], request: Request, index: int, where: str):
+def _check_rubric(problem, key: Grammar, target: set[str], request: Request, index: int, where: str, mutated: str = "its grammar"):
     n = longest(request.alphabet)
     rubric = problem["rubric"]
     _need(isinstance(rubric, list) and rubric, f"{where}'s rubric is not a nonempty list")
@@ -444,7 +444,7 @@ def _check_rubric(problem, key: Grammar, target: set[str], request: Request, ind
     for mistake, changed in mutants(key, request.alphabet):
         wrong = generate(changed, n)
         if wrong != target:
-            _need(any((t in wrong) != (t in target) for t in tests), f"{where}'s rubric misses the mistake of {mistake} in its grammar")
+            _need(any((t in wrong) != (t in target) for t in tests), f"{where}'s rubric misses the mistake of {mistake} in {mutated}")
     for student, grammar in request.catch.get(index, []):
         wrong = generate(grammar, n)
         if wrong != target:
@@ -486,7 +486,7 @@ def check_problem(problem, index: int, request: Request):
         target, generated = generate(source, n), generate(key, n)
         word = min(generated ^ target, key=lambda w: (len(w), w)) if generated != target else None
         _need(word is None, f"{where}'s grammar is wrong on {word!r}: the given grammar {'generates' if word in target else 'does not generate'} it")
-        _check_rubric(problem, key, target, request, index, where)
+        _check_rubric(problem, source, target, request, index, where, "the given grammar")
         return target
     grammar = _grammar(problem["grammar"], request, f"{where}'s grammar")
     if kind == "derive":
