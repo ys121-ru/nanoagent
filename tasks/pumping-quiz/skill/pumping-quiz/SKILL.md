@@ -28,7 +28,7 @@ Each language is over the TA's alphabet and is one of these families:
 - **counts**: all strings over the alphabet whose numbers of each symbol meet every condition (one to three conditions).
 - **palindromes**: strings that read the same backwards, optionally only those of even length.
 - **copies**: strings ww, some string written twice.
-- **squares**: strings of one symbol whose length is a perfect square (0, 1, 4, 9, ...).
+- **squares**: strings of one symbol whose length is a perfect square (0, 1, 4, 9, ...). The alphabet is still the TA's whole alphabet, so over a and b, `a^(n²)` has strings of a's only, and no string with a b.
 
 A condition is linear: coefficients times the exponents (for blocks) or the symbol counts (for counts, in the alphabet's order), added up, compared with a constant by =, <, <=, > or >=. With a modulus, the condition is instead that the sum minus the constant is divisible by the modulus. For example, blocks a, b with 1·e1 − 1·e2 = 0 is a^n b^n; counts over a and b with 1·#a − 1·#b = 0 modulus 3 is "#a and #b leave the same remainder divided by 3".
 
