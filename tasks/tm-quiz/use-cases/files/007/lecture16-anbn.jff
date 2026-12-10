@@ -9,15 +9,15 @@
 		</state>
 		<state id="1" name="q1">
 			<x>220.0</x>
-			<y>220.0</y>
+			<y>150.0</y>
 		</state>
-		<state id="2" name="q3">
+		<state id="2" name="q2">
 			<x>340.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="3" name="q2">
+		<state id="3" name="q3">
 			<x>460.0</x>
-			<y>220.0</y>
+			<y>150.0</y>
 		</state>
 		<state id="4" name="qa">
 			<x>580.0</x>

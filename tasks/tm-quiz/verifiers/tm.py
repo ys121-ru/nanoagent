@@ -272,3 +272,42 @@ def holds_for(prop: dict, language: str) -> bool:
         "language_infinite": everything,
         "language_all": everything,
     }[name]
+
+
+def same_machine(one: Machine, other: Machine) -> bool:
+    """Whether two machines are the same up to the names of their states, a transition to the reject state
+    counting the same as a missing one."""
+    pairs, todo = {one.start: other.start}, [one.start]
+    if (one.start in (one.accept, one.reject)) or (other.start in (other.accept, other.reject)):
+        return (one.start == one.accept) == (other.start == other.accept)
+    symbols = set(one.tape) | set(other.tape)
+    while todo:
+        a = todo.pop()
+        b = pairs[a]
+        for symbol in symbols:
+            ma, mb = one.delta.get((a, symbol)), other.delta.get((b, symbol))
+            if ma is not None and ma[0] == one.reject:
+                ma = None
+            if mb is not None and mb[0] == other.reject:
+                mb = None
+            if (ma is None) != (mb is None):
+                return False
+            if ma is None:
+                continue
+            (ta, wa, da), (tb, wb, db) = ma, mb
+            if wa != wb or da != db:
+                return False
+            kinds = ("accept" if ta == one.accept else "state", "accept" if tb == other.accept else "state")
+            if kinds[0] != kinds[1]:
+                return False
+            if kinds[0] == "accept":
+                continue
+            if ta in pairs:
+                if pairs[ta] != tb:
+                    return False
+            else:
+                if tb in pairs.values():
+                    return False
+                pairs[ta] = tb
+                todo.append(ta)
+    return True

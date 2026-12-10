@@ -7,47 +7,47 @@
 			<y>150.0</y>
 			<initial/>
 		</state>
-		<state id="1" name="q02">
+		<state id="1" name="q1">
 			<x>220.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="2" name="ra">
+		<state id="2" name="q2">
 			<x>340.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="3" name="ra2">
+		<state id="3" name="q3">
 			<x>460.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="4" name="ta">
+		<state id="4" name="q4">
 			<x>580.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="5" name="ta2">
+		<state id="5" name="q5">
 			<x>700.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="6" name="back">
+		<state id="6" name="q6">
 			<x>100.0</x>
 			<y>260.0</y>
 		</state>
-		<state id="7" name="back2">
+		<state id="7" name="q7">
 			<x>220.0</x>
 			<y>260.0</y>
 		</state>
-		<state id="8" name="rb">
+		<state id="8" name="q8">
 			<x>340.0</x>
 			<y>260.0</y>
 		</state>
-		<state id="9" name="rb2">
+		<state id="9" name="q9">
 			<x>460.0</x>
 			<y>260.0</y>
 		</state>
-		<state id="10" name="tb">
+		<state id="10" name="q10">
 			<x>580.0</x>
 			<y>260.0</y>
 		</state>
-		<state id="11" name="tb2">
+		<state id="11" name="q11">
 			<x>700.0</x>
 			<y>260.0</y>
 		</state>

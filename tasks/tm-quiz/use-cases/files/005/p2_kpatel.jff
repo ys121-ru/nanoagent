@@ -7,29 +7,29 @@
 			<y>150.0</y>
 			<initial/>
 		</state>
-		<state id="1" name="ra">
+		<state id="1" name="q1">
 			<x>220.0</x>
-			<y>220.0</y>
+			<y>150.0</y>
 		</state>
-		<state id="2" name="ta">
+		<state id="2" name="q2">
 			<x>340.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="3" name="back">
+		<state id="3" name="q3">
 			<x>460.0</x>
-			<y>220.0</y>
+			<y>150.0</y>
 		</state>
-		<state id="4" name="rb">
+		<state id="4" name="q4">
 			<x>580.0</x>
 			<y>150.0</y>
 		</state>
-		<state id="5" name="tb">
+		<state id="5" name="q5">
 			<x>700.0</x>
-			<y>220.0</y>
+			<y>150.0</y>
 		</state>
 		<state id="6" name="qa">
-			<x>820.0</x>
-			<y>150.0</y>
+			<x>100.0</x>
+			<y>260.0</y>
 			<final/>
 		</state>
 		<!--The list of transitions.-->

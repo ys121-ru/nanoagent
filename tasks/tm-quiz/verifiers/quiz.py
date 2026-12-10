@@ -29,6 +29,7 @@ from tm import (
     mutants,
     output,
     run,
+    same_machine,
     to_json,
 )
 
@@ -461,7 +462,7 @@ def check_problem(problem, index: int, request: Request):
     if kind == "trace":
         machine = _machine(problem["machine"], f"{where}'s machine", alphabet)
         if request.trace_machine is not None:
-            _need(machine.delta == request.trace_machine.delta and machine.start == request.trace_machine.start, f"{where}'s machine is not the TA's machine")
+            _need(same_machine(machine, request.trace_machine), f"{where}'s machine is not the TA's machine")
         word = problem["input"]
         _need(isinstance(word, str) and all(c in alphabet for c in word) and len(word) <= 12, f"{where}'s input is not a string over the alphabet of at most 12 symbols")
         if request.trace_inputs:
@@ -482,7 +483,7 @@ def check_problem(problem, index: int, request: Request):
         return ("trace", word)
     if kind == "debug":
         machine = _machine(problem["machine"], f"{where}'s machine", alphabet)
-        _need(machine.delta == request.debug_machine.delta and machine.start == request.debug_machine.start, f"{where}'s machine is not the TA's machine")
+        _need(same_machine(machine, request.debug_machine), f"{where}'s machine is not the TA's machine")
         language = _language(problem["language"], request, where)
         word = next((w for w in inputs(alphabet) if member(language, w) != member(request.debug_language, w)), None)
         _need(word is None, f"{where}'s language is not the one the TA's machine should decide: they differ on {word!r}")
